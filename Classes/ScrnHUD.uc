@@ -4721,6 +4721,11 @@ function float SmoothBarTransition(float NewValue, out float OldValue, out float
     return NewValue;
 }
 
+function font LoadLevelActionFont()
+{
+    return LoadWaitingFont(0);
+}
+
 
 defaultproperties
 {
@@ -4751,6 +4756,7 @@ defaultproperties
     DoorBarScaleX= 1.25
     DoorBarScaleY= 0.9
     SmoothBarRate=0.25
+    LevelActionFontColor=(R=200,G=0,B=0,A=255)
 
     BlamedIcon=(WidgetTexture=Texture'ScrnTex.HUD.Crap64',RenderStyle=STY_Alpha,TextureCoords=(X2=64,Y2=64),TextureScale=0.500,PosX=0.95,PosY=0.5,ScaleMode=SM_Right,Scale=1.0,Tints[0]=(B=255,G=255,R=255,A=255),Tints[1]=(B=255,G=255,R=255,A=255))
     BlamedIconSize=32

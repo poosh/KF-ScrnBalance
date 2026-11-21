@@ -276,6 +276,34 @@ function PostLogin()
         // reconnected player - try to rejoin the game
         BecomeActivePlayer();
     }
+    ForceNetUpdateOnPause();
+}
+
+// The engine replicates an actor only when Level.TimeSeconds > NetUpdateTime, and TimeSeconds does not advance
+// during a pause. Even LevelInfo.Pauser arrives as None because the pauser's PRI has no replicated, so the client
+// does not know that the game is paused. Force replication of the vital actors.
+function ForceNetUpdateOnPause()
+{
+    local int i;
+
+    if (Level.Pauser == none)
+        return;
+
+    Level.Pauser.NetUpdateTime = Level.TimeSeconds - 1;
+    PlayerReplicationInfo.NetUpdateTime = Level.TimeSeconds - 1;
+    if (GameReplicationInfo != none) {
+        GameReplicationInfo.NetUpdateTime = Level.TimeSeconds - 1;
+        for (i = 0; i < ArrayCount(GameReplicationInfo.Teams); ++i) {
+            if (GameReplicationInfo.Teams[i] != none) {
+                GameReplicationInfo.Teams[i].NetUpdateTime = Level.TimeSeconds - 1;
+            }
+        }
+    }
+}
+
+simulated function bool IsReadyForDelayedRestart()
+{
+    return PlayerReplicationInfo != none && PlayerReplicationInfo.Team != none && GameReplicationInfo != none;
 }
 
 simulated function ClientPostLogin()
@@ -2176,15 +2204,19 @@ function ServerReStartPlayer()
 
 exec function Ready()
 {
-    bForceDelayedRestart = false;
+    if (PlayerReplicationInfo == none)
+        return;  // not replicated yet
+
     if ( PlayerReplicationInfo.bOnlySpectator ) {
+        bForceDelayedRestart = false;
         BecomeActivePlayer();
         return;
     }
 
     if ( PlayerReplicationInfo.Team == none)
-        return;
+        return;  // not replicated yet
 
+    bForceDelayedRestart = false;
     if (Pawn != none && Pawn.Health > 0)
         return;
 
@@ -3886,7 +3918,12 @@ auto state PlayerWaiting
         if (bForceDelayedRestart) {
             ClientCloseMenu(true, true);
             ForceShowLobby = 0;
-            if (DelayedRestartPhase < 5) {
+            if (!IsReadyForDelayedRestart()) {
+                // Wait for replication before starting the countdown, e.g., when joined during a pause.
+                // See ForceNetUpdateOnPause()
+                SetTimer(1.0, true);
+            }
+            else if (DelayedRestartPhase < 5) {
                 if (DelayedRestartPhase > 0) {
                     ReceiveLocalizedMessage(DelayedRestartMsg, 5 - DelayedRestartPhase);
                 }

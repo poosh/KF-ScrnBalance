@@ -39,6 +39,11 @@
 
 -------------------------------------------------------------------------------
 
+## v9.76.08
+- Fixed a network replication bug when players reconnected during a pause.
+- Players who join a paused server see a "PAUSED" message on the screen.
+- Changed the "PAUSED" font.
+
 ## v9.76.07
 - Rockets and grenades no longer explode on the empty space of a player's collision cylinder (e.g., above the shoulders). Only a hit on the body counts.
 - Dead bodies no longer stop rockets and grenades. A corpse takes the impact damage, and the projectile flies on.
