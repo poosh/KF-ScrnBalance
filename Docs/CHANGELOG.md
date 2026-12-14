@@ -39,6 +39,10 @@
 
 -------------------------------------------------------------------------------
 
+## v9.76.09
+- Fixed zed target cache. It prevents a zed from switching players too often (thanks [Broski])
+- `MUTATE ZED` now displays `N/A` for zeds that cannot spawn in the current game (thanks [Mortimer] [WaffleTime])
+
 ## v9.76.08
 - Fixed a network replication bug when players reconnected during a pause.
 - Players who join a paused server see a "PAUSED" message on the screen.

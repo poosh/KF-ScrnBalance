@@ -446,13 +446,13 @@ function ZedCmd(PlayerController Sender, string cmd)
     local int search_idx, cur_idx; // starts with 1
     local int BoolValue;
     local int i, j;
-    local bool bNeedChanges, bChanged;
+    local bool bNeedChanges, bChanged, bActive;
     local color c;
     local float Pct;
     local bool bSetPct;
     local byte SpawnCount, Spawned;
     local bool bSummon;
-    local string msg;
+    local string msg, inactiveStr;
     local int CacheIdx;
 
     BoolValue = -1;
@@ -542,11 +542,11 @@ function ZedCmd(PlayerController Sender, string cmd)
             }
 
             if ( (cur_idx == search_idx) || (search_idx == 0 && cur_idx == ZedCmdCache[CacheIdx].LastCmdIdx) ) {
-                if ( BoolValue != -1 ) {
+                if (BoolValue != -1) {
                     ZedInfos[i].Zeds[j].bDisabled = !bool(BoolValue);
                     bChanged = true;
                 }
-                if ( bSetPct) {
+                if (bSetPct) {
                     ZedInfos[i].Zeds[j].Pct = Pct;
                     bChanged = true;
                 }
@@ -563,9 +563,24 @@ function ZedCmd(PlayerController Sender, string cmd)
                 c.G = 255;
                 ZedCmdCache[CacheIdx].LastCmdIdx = cur_idx;
             }
+
+            if (ZedInfos[i].Zeds[j].bDisabled) {
+                bActive = false;
+                inactiveStr = "OFF";
+            }
+            else if (FindActiveZedByAlias(ZedInfos[i].Zeds[j].Alias, ZedInfos[i].Zeds[j].ZedClass) == none) {
+                bActive = false;
+                inactiveStr = "N/A";
+                c.R = 255;
+                c.G = 1;
+            }
+            else {
+                bActive = true;
+            }
+
             Sender.ClientMessage(class'ScrnFunctions'.static.ColorStringC(
                 class'ScrnF'.static.LPad(string(cur_idx), 3)
-                    @ class'ScrnF'.static.RPad(eval(ZedInfos[i].Zeds[j].bDisabled, "OFF", "ON"), 5)
+                    @ class'ScrnF'.static.RPad(eval(bActive, "ON", inactiveStr), 5)
                     @ class'ScrnF'.static.LPad(eval(ZedInfos[i].Zeds[j].Pct == 0, "AUTO", string(ZedInfos[i].Zeds[j].Pct)), 7)
                     @ ZedInfos[i].Zeds[j].ZedClass
                 , c ));

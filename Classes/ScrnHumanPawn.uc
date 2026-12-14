@@ -2984,7 +2984,7 @@ function  float AssessThreatTo(KFMonsterController MC, optional bool CheckDistan
             return 100.f;
     }
 
-    if (LastThreatMonster == MC && Level.TimeSeconds - LastThreatTime < 2.0)
+    if (LastThreatMonster == MC && Level.TimeSeconds < LastThreatTime)
         return LastThreat;
 
     miIndex = ZedInfo.Length;
@@ -2997,16 +2997,16 @@ function  float AssessThreatTo(KFMonsterController MC, optional bool CheckDistan
             break;
         }
         else if (miIndex == ZedInfo.Length && ZedInfo[i].Zed == none) {
-            miIndex = i;  // reuse an emty entry
+            miIndex = i;  // reuse an empty entry
         }
     }
     if (miIndex == ZedInfo.length) {
         ZedInfo.insert(miIndex, 1);
     }
 
-    // save threat level for this tick
+    // save threat level for this zed
     LastThreatMonster = MC;
-    LastThreatTime = Level.TimeSeconds;
+    LastThreatTime = Level.TimeSeconds + 2.0;
     LastThreat = MyFunc.static.AssessThreatTo(self, MC);
     // less chance to attach just-spawned players
     if ( Level.TimeSeconds - SpawnTime < 30 )
@@ -3017,7 +3017,7 @@ function  float AssessThreatTo(KFMonsterController MC, optional bool CheckDistan
 
     ZedInfo[miIndex].Zed = Zed;
     ZedInfo[miIndex].ThreatRating = LastThreat;
-    ZedInfo[miIndex].ThreatValidTime = 2.0 + 2.0*frand();
+    ZedInfo[miIndex].ThreatValidTime = Level.TimeSeconds + 2.0 + 2.0*frand();
     return LastThreat;
 }
 
