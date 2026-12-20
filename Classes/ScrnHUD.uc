@@ -4752,7 +4752,30 @@ defaultproperties
     SpeedometerFont=5
     bDoorMessages=true
     ChatIcon=Texture'ScrnTex.HUD.ChatIcon'
-    CriticalOverlay=Shader'KFX.NearDeathShader'
+
+    // Same as KFX.NearDeathShader but with a transparent FallbackMaterial.
+    // If the engine once fails to set up a shader, it keeps drawing the fallback until the video mode
+    // changes. Without FallbackMaterial, that is the bare Diffuse: opaque blood on a white background.
+    // It may happen because all MaterialSequences share their fading state, and KFX.DeSat can pick up
+    // leftovers of another sequence on the map (e.g., a blinking sign).
+    Begin Object Class=FinalBlend Name=NearDeathFallback
+        Material=Texture'KFX.InjuredGrain'
+        FrameBufferBlending=FB_Modulate
+        ZWrite=false
+        ZTest=false
+    End Object
+
+    Begin Object Class=Shader Name=SafeNearDeathShader
+        Diffuse=MaterialSequence'KFX.DeSat'
+        Opacity=MaterialSequence'KFX.DeSat'
+        OutputBlending=OB_Modulate
+        PerformLightingOnSpecularPass=true
+        ModulateSpecular2X=true
+        FallbackMaterial=FinalBlend'NearDeathFallback'
+    End Object
+    NearDeathOverlay=Shader'SafeNearDeathShader'
+    CriticalOverlay=Shader'SafeNearDeathShader'
+
     DoorBarScaleX= 1.25
     DoorBarScaleY= 0.9
     SmoothBarRate=0.25

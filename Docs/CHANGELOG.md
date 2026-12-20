@@ -39,6 +39,9 @@
 
 -------------------------------------------------------------------------------
 
+## v9.76.10
+- Fixed the bloody overlay (both literally and figuratively) - an extremely rare bug where the screen turned white when getting below 25hp.
+
 ## v9.76.09
 - Fixed zed target cache. It prevents a zed from switching players too often (thanks [Broski])
 - `MUTATE ZED` now displays `N/A` for zeds that cannot spawn in the current game (thanks [Mortimer] [WaffleTime])
