@@ -4,6 +4,31 @@ var class<ScrnExplosiveFunc> Func;
 var bool bBlewInHands;
 
 
+simulated function PostBeginPlay()
+{
+    super.PostBeginPlay();
+    bReadyToSplash = true;
+}
+
+// A zero-extent projectile flies through anything that ignores zero-extent traces (e.g. a BlockingVolume), but the
+// spawn check does not let it start inside one.
+function bool EncroachingOn(Actor Other)
+{
+    if (!Other.bBlockZeroExtentTraces && CollisionRadius == 0 && CollisionHeight == 0)
+        return false;
+    return super.EncroachingOn(Other);
+}
+
+simulated function Destroyed()
+{
+    if (!bReadyToSplash) {
+        // The spawn was rejected before PostBeginPlay(). Vanish without exploding or disintegrating.
+        bHidden = true;
+        bDisintegrated = true;
+    }
+    super.Destroyed();
+}
+
 simulated function HurtRadius( float DamageAmount, float DamageRadius, class<DamageType> DamageType, float Momentum,
         vector HitLocation )
 {

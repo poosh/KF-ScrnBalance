@@ -39,6 +39,10 @@
 
 -------------------------------------------------------------------------------
 
+## v9.76.11
+- Fixed a bug where projectiles could not spawn inside blocking volumes, albeit they could fly through them (thanks [Mortimer]).
+- Hand nades no longer explode if they fail to spawn. This shouldn't happen anymore once the bug above is fixed.
+
 ## v9.76.10
 - Fixed the bloody overlay (both literally and figuratively) - an extremely rare bug where the screen turned white when getting below 25hp.
 
